@@ -2,33 +2,28 @@
 
 Bản thiết kế và website chạy độc lập, dùng nội dung bài dịch vụ VSATTP và nhận diện trang chủ hiện tại của An Trí Việt: logo gốc, Roboto Condensed, xanh #4793af / #135f7b, vàng #d79231 và nút cam #f58220. Bố cục được tối ưu cho điện thoại và máy tính. Đây là bản xem trước, chưa thay đổi website WordPress đang hoạt động.
 
+## Website tĩnh (static) – 3 trang chung một site
+
+Toàn bộ website là HTML/CSS/JS tĩnh, không có máy chủ hay API. Ba trang nằm chung một site và menu chính của mỗi trang có 3 liên kết để chuyển qua lại:
+
+- `/` – Trang chủ (`index.html`, `home.css`)
+- `/dich-vu-tu-van-va-thuc-hien-thu-tuc-thua-ke-bat-dong-san/` – Bài viết thừa kế (`article.css`, `article.js`)
+- `/dich-vu-xin-giay-phep-an-toan-thuc-pham-vsattp-uy-tin-tron-goi/` – Landing page VSATTP
+
+`styles.css` và `app.js` dùng chung. `polish.css` (nạp sau cùng) tinh chỉnh chữ, độ tương phản, hover và chiều sâu theo màu site chính: `#4793af`, `#135f7b`, `#d79231`, CTA `#f58220`, chữ `#333`. Màu chữ đã được kiểm tra tự động trên cả 3 trang, đạt chuẩn tương phản WCAG AA (≥ 4.5:1); teal, gold, cam dùng cho chữ/nút là biến thể đậm hơn của màu thương hiệu (`--teal`, `--gold-text`, `--gold-button`, `--orange` trong `polish.css`). `home.css` là layout trang chủ viết lại, giữ nguyên nội dung. `carousel.js` chạy carousel Đội ngũ (3 người/lượt trên máy tính, tự chạy 4,5 giây, có chấm và nút trước/sau, dừng khi rê chuột/chạm, không cần thư viện). `effects.js` thêm bóng header khi cuộn và hiệu ứng hiện dần khi cuộn; tự tắt khi người dùng bật giảm chuyển động và khi in. Mọi đường dẫn ảnh, CSS, JS và liên kết nội bộ là đường dẫn tương đối, nên có thể đặt thư mục `public/` lên bất kỳ hosting tĩnh nào (Vercel, Netlify, GitHub Pages, hosting thường), kể cả trong thư mục con.
+
 ## Xem trên máy
 
-Cần Node.js 20 trở lên. Không cần cài thư viện.
-
 ```sh
-npm start
+npm run build   # sao chép trang và ảnh vào public/
+npm start       # build rồi phục vụ public/ tại http://localhost:4173
 ```
 
-Mở http://localhost:4173. Dùng `PORT=5000 npm start` để đổi cổng.
+Không có Node? Dùng `python3 -m http.server 4173` trong thư mục `public/`.
 
-## Các tệp chính
+## Biểu mẫu
 
-- `index.html`: nội dung, biểu mẫu, chính sách bảo mật và cấu trúc trang.
-- `styles.css`: giao diện và bố cục responsive.
-- `app.js`: menu, chọn mô hình cơ sở, điều hướng và xử lý biểu mẫu.
-- `server.mjs`: phục vụ website, xác thực và tiếp nhận yêu cầu.
-- `assets/`: ảnh minh họa lưu cục bộ và favicon.
-
-## Biểu mẫu và dữ liệu
-
-Ở bản xem trước, biểu mẫu lưu vào `../../work/contact-data/leads.jsonl`, nằm ngoài thư mục được phục vụ công khai. Thông báo trên giao diện nói rõ thông tin chưa chuyển đến An Trí Việt. Không dùng thông tin khách hàng thật để thử; xóa dữ liệu kiểm thử khi không còn cần thiết.
-
-Để gửi yêu cầu đến hệ thống tiếp nhận thật, cấu hình biến môi trường `CONTACT_WEBHOOK_URL` bằng một địa chỉ HTTPS do doanh nghiệp kiểm soát. Có thể cấu hình `CONTACT_WEBHOOK_TOKEN` để gửi xác thực Bearer. Máy chủ chỉ báo tiếp nhận thành công khi đầu nhận phản hồi HTTP thành công. Khi đặt `NODE_ENV=production` mà chưa có đầu nhận, biểu mẫu trả lỗi rõ ràng và hướng khách gọi điện/Zalo; không âm thầm lưu yêu cầu vào bản xem trước.
-
-Nếu chạy sau reverse proxy, đặt `TRUST_PROXY=1` và cấu hình proxy nối địa chỉ khách thật vào cuối `X-Forwarded-For`. Không tin cậy header từ một proxy không kiểm soát. Giới hạn hiện tại: 8 lần gửi/10 phút/địa chỉ, lưu trong bộ nhớ một máy chủ.
-
-Máy chủ mặc định chỉ lắng nghe trên `127.0.0.1`. Dùng reverse proxy HTTPS khi đưa lên mạng. Chỉ phục vụ danh sách tệp giao diện được cho phép; không công khai mã máy chủ hoặc dữ liệu yêu cầu.
+Biểu mẫu chỉ kiểm tra dữ liệu trên trình duyệt (họ tên, số điện thoại, đồng ý), sau đó hiện thông báo “Bản demo tĩnh” và **không gửi hoặc lưu thông tin ở đâu cả**. Khách cần liên hệ thật qua hotline hoặc Zalo. Khi triển khai chính thức, nối biểu mẫu vào dịch vụ nhận form của doanh nghiệp (CRM, email, Google Form…) trong `app.js`.
 
 ## Trước khi chạy quảng cáo
 
@@ -47,7 +42,7 @@ Nội dung bài dịch vụ hiện có được giữ theo các nhóm chính: gi
 npm run check
 ```
 
-Đã kiểm tra bản xem trước ở kích thước 1440, 390 và 320 px, tải ảnh, menu di động, chọn mô hình cơ sở, xác thực biểu mẫu, gửi thử về nơi lưu nội bộ, chính sách bảo mật và liên kết nội dung. Chưa kiểm thử gửi đến CRM/email thật vì chưa được cung cấp đầu nhận.
+Đã kiểm tra bản tĩnh ở 1440, 390 và 320 px: cả 3 trang không tràn ngang, ảnh và phông tải đủ, không lỗi 404 hay lỗi JS, menu đánh dấu đúng trang hiện tại, biểu mẫu hiện thông báo demo.
 
 ## Nguồn
 
@@ -60,21 +55,19 @@ Tài sản gốc lấy từ website An Trí Việt:
 - `assets/service-original.png`: hình dịch vụ VSATTP của bài gốc.
 - `assets/risk-original.png`: hình rủi ro VSATTP của bài gốc.
 - `assets/office.webp`: hình tư vấn từ trang chủ.
-- `assets/fonts/`: Roboto Condensed và stylesheet phông chữ đang dùng trên website gốc, lưu cục bộ để bản xem trước không phụ thuộc Google Fonts.
+- `assets/fonts/`: Roboto Condensed Variable (độ đậm 300–800, đúng font của luatantriviet.vn), lưu cục bộ để không phụ thuộc Google Fonts.
 
 ## Triển khai Vercel (27/11/2026)
 
 - Website: https://an-tri-viet.vercel.app
-- `vercel.json`: cấu hình build và thư mục công khai `public`.
-- `scripts/build.mjs`: chỉ sao chép nội dung website và ảnh/phông chữ vào thư mục công khai.
-- `api/contact.js`: dùng lại bộ xử lý liên hệ; khi chưa đặt `CONTACT_WEBHOOK_URL`, trả thông báo chưa kết nối, không ghi dữ liệu vào ổ đĩa tạm của Vercel.
-- `server.mjs`: vẫn chạy xem trước nội bộ với `npm start`.
+- `vercel.json`: chạy `npm run build` và phục vụ thư mục tĩnh `public`; không có serverless function.
+- `scripts/build.mjs`: chỉ sao chép trang, ảnh và phông chữ vào `public/`.
 
-Cập nhật lại bằng `vercel deploy` từ thư mục website. Chưa cấu hình tên miền riêng hoặc hệ thống nhận khách hàng thật.
+Cập nhật lại bằng `vercel deploy --prod` từ thư mục website.
 
 ## Bổ sung trang chủ và trang bài viết
 
-- `/`: trang chủ mới, sử dụng nội dung, ảnh dịch vụ và hồ sơ luật sư từ trang chủ hiện tại của An Trí Việt.
+- `/`: trang chủ mới, đủ các mục như trang chủ luatantriviet.vn (xem 27/11/2026): Dịch vụ luật sư, Giới thiệu, Dịch vụ tiêu biểu (8 bài), Đội ngũ (4 thành viên), Tin tức pháp luật (5 bài), Dịch vụ pháp lý trọng điểm (6 thẻ kèm bài liên quan), Đăng ký nhận tư vấn và Thông tin pháp lý.
 - `/dich-vu-tu-van-va-thuc-hien-thu-tuc-thua-ke-bat-dong-san/`: layout bài viết có 4 phần chính, 4 bước trong quy trình, mục lục bên cạnh trên máy tính, mục lục thu gọn trên điện thoại, sao chép liên kết và chế độ in. Giữ 23 đoạn nội dung từ bài gốc và ngày đăng 17/08/2026.
 - `/dich-vu-xin-giay-phep-an-toan-thuc-pham-vsattp-uy-tin-tron-goi/`: trang VSATTP đã làm trước, giữ nội dung/giao diện và dùng điều hướng chung mới.
 

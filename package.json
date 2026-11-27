@@ -1,0 +1,11 @@
+{
+  "name": "an-tri-viet-static",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/build.mjs && npx --yes serve@14.2.4 public -l 4173",
+    "check": "node --check app.js && node --check article.js && node --check effects.js && node --check carousel.js && node --check scripts/build.mjs"
+  }
+}

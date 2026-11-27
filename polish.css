@@ -1,0 +1,137 @@
+/* Visual polish layer: typography, contrast, depth and motion. Loaded after page styles.
+   Brand tokens match luatantriviet.vn: Roboto Condensed, primary #4793af, heading #135f7b,
+   secondary #d79231, CTA #f58220, body text #333. */
+:root {
+  --blue: #135f7b;
+  /* Brand teal #4793af / gold #d79231 / orange #f58220 deepened just enough for
+     text and white-on-colour buttons to reach WCAG AA (>= 4.5:1). */
+  --teal: #377187;
+  --gold: #d79231;          /* decorative lines only */
+  --gold-text: #94631d;
+  --gold-button: #9d681e;
+  --orange: #b95908;
+  --text: #333;
+  --muted: #5f6a6f;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --shadow-md: 0 14px 34px -12px rgb(19 95 123 / 22%);
+  --shadow-lg: 0 24px 60px -20px rgb(19 95 123 / 30%);
+}
+
+/* ---------- Typography (Roboto Condensed Variable) ---------- */
+body {
+  color: var(--text);
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'kern' 1;
+}
+h1, h2 { text-wrap: balance; }
+h1 > span, h2 { font-weight: 750; letter-spacing: -.01em; }
+h3 { font-weight: 650; }
+p, li { text-wrap: pretty; }
+nav > a { font-weight: 650; letter-spacing: .03em; }
+.eyebrow, .home-eyebrow, .section-title > span, .form-top, .risk-label { font-weight: 650; letter-spacing: .16em; }
+.button, .nav-cta { font-weight: 650; letter-spacing: .04em; }
+strong, b { font-weight: 650; }
+a[href^="tel:"], .hero-phone strong, .consultation-phone strong { font-variant-numeric: tabular-nums; }
+
+/* Lift low-contrast body copy toward the brand text colour */
+.problem-list p, .benefit p, .scope-list p, .cost-commitments p,
+.hero-copy > p, .section-intro, .footer-about > p, .footer-contact p,
+.footer-links a, .footer-contact > a, .risk-card p, .source-intro { color: #4d575c; }
+
+/* ---------- Navigation ---------- */
+.header {
+  background: rgb(255 255 255 / 92%);
+  backdrop-filter: saturate(1.4) blur(12px);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  transition: box-shadow .3s var(--ease-out), background-color .3s;
+}
+.header.is-scrolled { box-shadow: 0 10px 30px -18px rgb(19 95 123 / 35%); }
+nav > a { position: relative; }
+nav > a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -7px;
+  height: 2px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .35s var(--ease-out);
+}
+nav > a:hover::after, nav > a[aria-current=page]::after { transform: scaleX(1); }
+nav > a[aria-current=page] { color: var(--blue); }
+
+/* ---------- Buttons ---------- */
+.button, .nav-cta, .submit-button {
+  transition: transform .25s var(--ease-out), box-shadow .25s var(--ease-out), background-color .2s;
+}
+.button:hover, .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 10px 22px -10px rgb(181 120 40 / 60%); }
+.nav-cta:hover { box-shadow: 0 10px 22px -10px rgb(245 130 32 / 65%); }
+.button:active, .nav-cta:active { transform: translateY(0) scale(.98); box-shadow: none; }
+.button svg, .home-card-link svg, .home-text-link svg { transition: transform .25s var(--ease-out); }
+.button:hover svg, .home-card-link:hover svg, .home-text-link:hover svg { transform: translateX(4px); }
+
+/* ---------- Cards: lift + tinted shadow ---------- */
+.home-service-card, .home-feature-card, .home-person, .model-card, .related-card,
+.risk-card, .cost-commitments, .form-card, .benefit {
+  transition: transform .35s var(--ease-out), box-shadow .35s var(--ease-out), border-color .25s, background-color .25s;
+}
+.home-service-card:hover, .home-person:hover, .related-card:hover, .home-page .home-feature-card:hover, .model-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-md);
+}
+.form-card { box-shadow: var(--shadow-lg); }
+.benefit-icon { transition: background-color .3s, color .3s, transform .35s var(--ease-out); }
+.benefit:hover .benefit-icon { background: var(--teal); color: #fff; transform: rotate(-8deg) scale(1.06); }
+img { transition: transform .6s var(--ease-out); }
+
+/* ---------- Surfaces with depth ---------- */
+.consultation-section {
+  background:
+    radial-gradient(900px 420px at 88% -10%, rgb(71 147 175 / 45%), transparent 60%),
+    radial-gradient(700px 380px at -8% 110%, rgb(8 45 60 / 55%), transparent 65%),
+    var(--blue);
+}
+.consultation-copy > p, .consultation-copy > .eyebrow, .consultation-phone small, .secondary-phone { color: #e6f1f5; }
+.consultation-copy > .eyebrow { font-size: 12.5px; }
+
+/* Buttons: deeper gold/orange so white labels stay crisp */
+.primary, .mobile-contact a:last-child { background: var(--gold-button); border-color: var(--gold-button); }
+.primary:hover { background: #85571a; }
+.nav-cta:hover { background: #a04c06; }
+
+/* Form readability */
+.form-top { font-size: 12.5px; color: var(--teal); }
+.form-card > p { font-size: 14.5px; color: #4d575c; }
+.field label { font-size: 14px; color: #2f3d43; }
+.field label > span { color: #b3261e; }
+.consent { font-size: 13px; color: #4d575c; }
+.form-security { font-size: 12.5px; color: #5f6a6f; }
+.form-card > .preview-notice { font-size: 13px; color: #6b4f1c; }
+input::placeholder, textarea::placeholder { color: #737b80; }
+.footer-bottom { background: var(--blue); color: #cfe3ea; }
+
+/* ---------- Scroll reveal ----------
+   Fail-open: content is never hidden by default. effects.js adds .reveal-in to an element
+   just before it scrolls into view, which plays a one-off fade-up. Screenshots, previews,
+   print and no-JS visitors always see every section. */
+@keyframes reveal-up { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+.reveal-in { animation: reveal-up .7s var(--ease-out) var(--reveal-delay, 0ms) both; }
+
+/* Hero entrance */
+@keyframes hero-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes hero-zoom { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
+.home-hero h1, .hero h1, .article-titleband h1 { animation: hero-rise .8s var(--ease-out) both; }
+.home-hero-visual, .hero-visual { animation: hero-zoom 1s .15s var(--ease-out) both; }
+
+@media print {
+  .reveal-in { animation: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Decorative glyphs and footer headings use the AA-safe gold */
+.home-page .home-hero-motto span, .home-page .home-hero-actions .home-text-link span, .footer-main h3 { color: var(--gold-text); }
